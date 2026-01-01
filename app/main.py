@@ -1,11 +1,24 @@
 import sys
+import os
 
+def search_exe_files(command):
+    path=os.environ["PATH"]
+    dirs=path.split(os.pathsep)
+    for dir in dirs:
+        filepath=os.path.join(dir,command)
+        if os.path.exists(filepath):
+            sys.stdout.write(f"{command} is {filepath}\n")
+            return True
+    return False
+        
 def type(command):
     builtins= ["echo","exit","type"]
     if command in builtins:
         sys.stdout.write(f"{command} is a shell builtin\n")
     else:
-        sys.stdout.write(f"{command}: not found\n")
+        file_search_res=search_exe_files(command)
+        if file_search_res==False:
+            sys.stdout.write(f"{command}: not found\n")
 
 
 def match_cmd(line):
@@ -19,7 +32,10 @@ def match_cmd(line):
             sys.stdout.write(f"{echo_out}\n")
             return True
         case "type":
-            type(tokens[1])
+            if len(tokens)!=2:
+                sys.stdout.write("number of args not matched\n")
+            else:
+                type(tokens[1])
             return True
                 
     return None
