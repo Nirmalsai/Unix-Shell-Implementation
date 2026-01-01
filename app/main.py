@@ -1,9 +1,16 @@
 import sys
 
+def type(command):
+    builtins= ["echo","exit","type"]
+    if command in builtins:
+        sys.stdout.write(f"{command} is a shell builtin\n")
+    else:
+        sys.stdout.write(f"{command}: not found\n")
 
 
 def match_cmd(line):
-    cmd=line.split(" ")[0]
+    tokens=line.split(" ")
+    cmd=tokens[0]
     match cmd:
         case "exit":
             return False
@@ -11,12 +18,13 @@ def match_cmd(line):
             echo_out=line[5:]
             sys.stdout.write(f"{echo_out}\n")
             return True
+        case "type":
+            type(tokens[1])
+            return True
+                
     return None
+
             
-
-
-
-
 def main():
     running=True
     while running==True :
