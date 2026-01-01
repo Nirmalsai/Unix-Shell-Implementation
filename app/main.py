@@ -6,7 +6,7 @@ def search_exe_files(command):
     dirs=path.split(os.pathsep)
     for dir in dirs:
         filepath=os.path.join(dir,command)
-        if os.path.exists(filepath):
+        if os.path.exists(filepath) and os.access(filepath, os.X_OK):
             sys.stdout.write(f"{command} is {filepath}\n")
             return True
     return False
