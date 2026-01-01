@@ -3,10 +3,13 @@ import sys
 
 def main():
     # TODO: Uncomment the code below to pass the first stage
-    while True :
+    exit = True
+    while exit==True :
         sys.stdout.write("$ ")
         sys.stdout.flush()
         input=sys.stdin.readline().strip()
+        if input=="exit" : 
+            break
         sys.stdout.write(f"{input}: command not found\n")
     pass
 
