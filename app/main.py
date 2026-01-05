@@ -16,7 +16,7 @@ def search_exe_files(command):
     for dir in dirs:
         filepath=os.path.join(dir,command)
         if os.path.exists(filepath) and os.access(filepath, os.X_OK):
-            return filepath
+            return dir
     return None
 #2a     
 def type(command):
@@ -27,14 +27,14 @@ def type(command):
         sys.stdout.write(f"{command} is a shell builtin\n")
     else:
         #filepath = command_type
-        sys.stdout.write(f"{command} is {command_type}\n")
+        sys.stdout.write(f"{command} is {command_type+os.path.sep+command}\n")
 #1
 def cmd_type(command):
     if command in BUILTINS:
         return "builtin"
     else:
-        filepath=search_exe_files(command)
-        return filepath
+        res=search_exe_files(command)
+        return res
 
 
     
@@ -61,8 +61,7 @@ def exec_bulitin(tokens,line):
 
 
 def match_exec(tokens,path):
-    tokens[0]=path
-    result = subprocess.run(tokens)
+    result = subprocess.run(tokens,cwd=path)
     return result    
 
             
@@ -74,12 +73,12 @@ def main():
         line=sys.stdin.readline().strip()
         tokens=line.split(" ")
         command_type=cmd_type(tokens[0])
-        if command_type == "builtin":
+        if command_type==None:
+            sys.stdout.write(f"{line}: command not found\n")
+        elif command_type == "builtin":
             output=exec_bulitin(tokens,line)
             if(output==False):
                 running=False
-        elif command_type==None:
-            sys.stdout.write(f"{line}: command not found\n")
         else:
             result=match_exec(tokens,command_type)
             if(result.stdout!=None):
