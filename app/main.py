@@ -1,28 +1,47 @@
 import sys
 import os
+import subprocess
 
+"""todo later
+    * add feature to let split func split anything inside " " as one token
+    * 
+
+"""
+BUILTINS={"echo","type","exit"}
+
+#1a
 def search_exe_files(command):
     path=os.environ["PATH"]
     dirs=path.split(os.pathsep)
     for dir in dirs:
         filepath=os.path.join(dir,command)
         if os.path.exists(filepath) and os.access(filepath, os.X_OK):
-            sys.stdout.write(f"{command} is {filepath}\n")
-            return True
-    return False
-        
+            return filepath
+    return None
+#2a     
 def type(command):
-    builtins= ["echo","exit","type"]
-    if command in builtins:
+    command_type=cmd_type(command)
+    if command_type==None:
+            sys.stdout.write(f"{command}: not found\n")
+    elif command_type == "builtin":
         sys.stdout.write(f"{command} is a shell builtin\n")
     else:
-        file_search_res=search_exe_files(command)
-        if file_search_res==False:
-            sys.stdout.write(f"{command}: not found\n")
+        #filepath = command_type
+        sys.stdout.write(f"{command} is {command_type}\n")
+#1
+def cmd_type(command):
+    if command in BUILTINS:
+        return "builtin"
+    else:
+        filepath=search_exe_files(command)
+        return filepath
 
 
-def match_cmd(line):
-    tokens=line.split(" ")
+    
+
+#2
+def exec_bulitin(tokens,line):
+    #line to preserve white spaces eg:echo
     cmd=tokens[0]
     match cmd:
         case "exit":
@@ -37,8 +56,14 @@ def match_cmd(line):
             else:
                 type(tokens[1])
             return True
-                
     return None
+
+
+
+def match_exec(tokens,path):
+    tokens[0]=path
+    result = subprocess.run(tokens)
+    return result    
 
             
 def main():
@@ -47,11 +72,21 @@ def main():
         sys.stdout.write("$ ")
         sys.stdout.flush()
         line=sys.stdin.readline().strip()
-        cmd_bool=match_cmd(line)
-        if cmd_bool==None:
+        tokens=line.split(" ")
+        command_type=cmd_type(tokens[0])
+        if command_type == "builtin":
+            output=exec_bulitin(tokens,line)
+            if(output==False):
+                running=False
+        elif command_type==None:
             sys.stdout.write(f"{line}: command not found\n")
-        elif cmd_bool==False:
-            running=False
+        else:
+            result=match_exec(tokens,command_type)
+            if(result.stdout!=None):
+                sys.stdout.write(result.stdout+"\n")
+            if(result.stderr!=None):
+                sys.stdout.write(result.stderr+"\n")
+            
     pass
 
 
