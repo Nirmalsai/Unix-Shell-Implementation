@@ -7,7 +7,7 @@ import subprocess
     * 
 
 """
-BUILTINS={"echo","type","exit"}
+BUILTINS={"echo","type","exit","pwd"}
 
 #1a
 def search_exe_files(command):
@@ -55,6 +55,9 @@ def exec_bulitin(tokens,line):
                 sys.stdout.write("number of args not matched\n")
             else:
                 type(tokens[1])
+            return True
+        case "pwd":
+            print(os.getcwd())
             return True
     return None
 
