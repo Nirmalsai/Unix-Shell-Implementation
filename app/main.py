@@ -18,7 +18,7 @@ def curdir(tokens):
     try:
         os.chdir(path)
     except FileNotFoundError:
-        print(f"d: {path}: No such file or directory")
+        print(f"cd: {path}: No such file or directory")
     
 
 #1a
