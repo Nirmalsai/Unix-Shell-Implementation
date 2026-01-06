@@ -15,6 +15,8 @@ def curdir(tokens):
     elif(len(tokens)>2):
         print("arguments overflow\n")
     path=tokens[1]
+    if(tokens[1]=="~"):
+        path=os.path.expanduser("~")
     try:
         os.chdir(path)
     except FileNotFoundError:
