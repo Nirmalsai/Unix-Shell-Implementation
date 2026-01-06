@@ -7,7 +7,19 @@ import subprocess
     * 
 
 """
-BUILTINS={"echo","type","exit","pwd"}
+BUILTINS={"echo","type","exit","pwd","cd"}
+
+def curdir(tokens):
+    if(len(tokens)<2):
+        print("enter valid path\n")
+    elif(len(tokens)>2):
+        print("arguments overflow\n")
+    path=tokens[1]
+    try:
+        os.chdir(path)
+    except FileNotFoundError:
+        print(f"d: {path}: No such file or directory")
+    
 
 #1a
 def search_exe_files(command):
@@ -56,9 +68,12 @@ def exec_bulitin(tokens,line):
             else:
                 type(tokens[1])
             return True
-        case "pwd":
+        case "pwd": 
             print(os.getcwd())
             return True
+        case "cd":
+            curdir(tokens);
+            return
     return None
 
 
