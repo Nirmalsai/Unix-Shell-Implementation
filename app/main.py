@@ -1,6 +1,7 @@
 import sys
 import os
 import subprocess
+import shlex
 
 """todo later
     * add feature to let split func split anything inside " " as one token
@@ -8,6 +9,13 @@ import subprocess
 
 """
 BUILTINS={"echo","type","exit","pwd","cd"}
+def echo(tokens):
+    tokens.pop(0)
+    s=tokens[0]
+    tokens.pop(0)
+    for e in tokens:
+        s+=" "+e
+    sys.stdout.write(f"{s}\n")
 
 def curdir(tokens):
     if(len(tokens)<2):
@@ -54,15 +62,14 @@ def cmd_type(command):
     
 
 #2
-def exec_bulitin(tokens,line):
+def exec_bulitin(tokens):
     #line to preserve white spaces eg:echo
     cmd=tokens[0]
     match cmd:
         case "exit":
             return False
         case "echo":
-            echo_out=line[5:]
-            sys.stdout.write(f"{echo_out}\n")
+            echo(tokens)
             return True
         case "type":
             if len(tokens)!=2:
@@ -91,12 +98,13 @@ def main():
         sys.stdout.write("$ ")
         sys.stdout.flush()
         line=sys.stdin.readline().strip()
-        tokens=line.split(" ")
+
+        tokens=shlex.split(line)
         command_type=cmd_type(tokens[0])
         if command_type==None:
             sys.stdout.write(f"{line}: command not found\n")
         elif command_type == "builtin":
-            output=exec_bulitin(tokens,line)
+            output=exec_bulitin(tokens)
             if(output==False):
                 running=False
         else:
