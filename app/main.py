@@ -2,6 +2,7 @@ import sys
 import os
 import subprocess
 import shlex
+from pathlib import Path
 
 """todo later
     * add feature to let split func split anything inside " " as one token
@@ -9,26 +10,24 @@ import shlex
 
 """
 BUILTINS={"echo","type","exit","pwd","cd"}
+SPECIAL={'>','1>','>>'}
 def echo(tokens):
-    tokens.pop(0)
-    s=tokens[0]
-    tokens.pop(0)
-    for e in tokens:
-        s+=" "+e
-    sys.stdout.write(f"{s}\n")
+    if len(tokens) == 1:
+        return ""
+    return " ".join(tokens[1:])
 
 def curdir(tokens):
     if(len(tokens)<2):
-        print("enter valid path\n")
+        return "enter valid path"
     elif(len(tokens)>2):
-        print("arguments overflow\n")
+        return "arguments overflow"
     path=tokens[1]
     if(tokens[1]=="~"):
         path=os.path.expanduser("~")
     try:
         os.chdir(path)
     except FileNotFoundError:
-        print(f"cd: {path}: No such file or directory")
+        return f"cd: {path}: No such file or directory"
     
 
 #1a
@@ -39,17 +38,17 @@ def search_exe_files(command):
         filepath=os.path.join(dir,command)
         if os.path.exists(filepath) and os.access(filepath, os.X_OK):
             return dir
-    return None
+    return False
 #2a     
 def type(command):
     command_type=cmd_type(command)
     if command_type==None:
-            sys.stdout.write(f"{command}: not found\n")
+            return f"{command}: not found\n"
     elif command_type == "builtin":
-        sys.stdout.write(f"{command} is a shell builtin\n")
+        return f"{command} is a shell builtin\n"
     else:
         #filepath = command_type
-        sys.stdout.write(f"{command} is {command_type+os.path.sep+command}\n")
+        return f"{command} is {command_type+os.path.sep+command}\n"
 #1
 def cmd_type(command):
     if command in BUILTINS:
@@ -59,37 +58,81 @@ def cmd_type(command):
         return res
 
 
+
     
 
 #2
+"""
+>input tokens
+>output a variable called output (and a bool to let know if execution was successful)
+
+"""
 def exec_bulitin(tokens):
-    #line to preserve white spaces eg:echo
     cmd=tokens[0]
     match cmd:
-        case "exit":
-            return False
         case "echo":
-            echo(tokens)
-            return True
+            stdout=echo(tokens)
         case "type":
             if len(tokens)!=2:
-                sys.stdout.write("number of args not matched\n")
+                stdout="number of args not matched\n"
             else:
-                type(tokens[1])
-            return True
+                stdout=type(tokens[1])
         case "pwd": 
-            print(os.getcwd())
-            return True
+            stdout=os.getcwd()
         case "cd":
-            curdir(tokens);
-            return
+            stdout=curdir(tokens)
+    
+    return stdout
+
+
+
+def run_exec(tokens):
+    result = subprocess.run(
+        tokens,
+        capture_output=True,
+        text=True
+    )
+    return result.stdout 
+ 
+def handle_special_line(tokens):
+    for i,ele in enumerate(tokens):
+        if ele in SPECIAL:
+            SpChar=ele
+            pos=i
+    match SpChar:
+        case ">"|"1>":
+
+            output=run_cmd(tokens[:pos])
+
+            if(len(tokens)<pos+1 or len(tokens)>pos+2):
+                return False
+            path=Path(tokens[pos+1])
+
+            if not path.is_file():
+                path.touch()
+
+            path.write_text(output)
     return None
 
 
+def scan_special_symbols(tokens):
+    #should scan for special symbols and return True if present else False
+    for ele in SPECIAL:
+        if ele in tokens:
+            return True
+    return False
 
-def match_exec(tokens,path):
-    result = subprocess.run(tokens,cwd=path)
-    return result    
+def run_cmd(tokens):
+    #identify the type of cmd and run the cmd if found or else return None
+    command_type=cmd_type(tokens[0])
+    if command_type==None:
+        return None
+    elif command_type == "builtin":
+        stdout=exec_bulitin(tokens)
+    else:
+        stdout=run_exec(tokens)
+    return stdout
+
 
             
 def main():
@@ -98,21 +141,23 @@ def main():
         sys.stdout.write("$ ")
         sys.stdout.flush()
         line=sys.stdin.readline().strip()
-
         tokens=shlex.split(line)
-        command_type=cmd_type(tokens[0])
-        if command_type==None:
-            sys.stdout.write(f"{line}: command not found\n")
-        elif command_type == "builtin":
-            output=exec_bulitin(tokens)
-            if(output==False):
-                running=False
+        if(len(tokens)==0):
+            continue
+        if(tokens[0]==exit):
+            running=False
+            break
+        elif(scan_special_symbols(tokens)):
+            stdout=handle_special_line(tokens)
+            continue
         else:
-            result=match_exec(tokens,command_type)
-            if(result.stdout!=None):
-                sys.stdout.write(result.stdout+"\n")
-            if(result.stderr!=None):
-                sys.stdout.write(result.stderr+"\n")
+            stdout=run_cmd(tokens)
+        if stdout==False:
+            sys.stdout.write(f"{line}: command not found\n")
+        elif stdout==None:
+            continue
+        else:
+            sys.stdout.write(stdout+"\n")
             
     pass
 
