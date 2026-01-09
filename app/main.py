@@ -151,6 +151,24 @@ def handle_special_line(tokens):
                         stdout="\n"+stdout
                     f.write(stdout)
             return stderr
+        case "2>>":
+            if(len(tokens)<pos+1 or len(tokens)>pos+2):
+                return "filename invalid"
+            stdout,stderr,success=run_cmd(tokens[:pos])
+            path=Path(tokens[pos+1])
+            if not path.is_file():
+                path.touch()
+            if(stderr and stderr!=""):
+                if not stderr.endswith('\n') :
+                    stderr+='\n'
+                with path.open('a+') as f:
+                    f.seek(0)
+                    content=f.read()
+                    if(content!="" and not content.endswith('/n')):
+                        stderr='/n'+stderr
+                    f.write(stderr)
+
+            return stdout
 
 
     return None
