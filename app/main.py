@@ -160,12 +160,12 @@ def handle_special_line(tokens):
                 path.touch()
             if(stderr and stderr!=""):
                 if not stderr.endswith('\n') :
-                    stderr+='/n'
+                    stderr+='\n'
                 with path.open('a+') as f:
                     f.seek(0)
                     content=f.read()
-                    if(content!="" and not content.endswith('/n')):
-                        stderr='/n'+stderr
+                    if(content!="" and not content.endswith('\n')):
+                        stderr='\n'+stderr
                     f.write(stderr)
 
             return stdout
