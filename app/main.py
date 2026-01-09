@@ -4,13 +4,12 @@ import subprocess
 import shlex
 from pathlib import Path
 
-"""todo later
-    * change the output format to stdout,stderr,success for builtins implement it properly
-    * 
+"""todo 
+    >> same a > but it should append
 
 """
 BUILTINS={"echo","type","exit","pwd","cd"}
-SPECIAL={'>','1>','>>','2>'}
+SPECIAL={'>','1>','>>','2>',"1>>"}
 def echo(tokens):
     if len(tokens) == 1:
         return None, "arg underflow" ,False
@@ -135,6 +134,17 @@ def handle_special_line(tokens):
                 path.write_text(stderr)
 
             return stdout
+        case ">>"|"1>>":
+            if(len(tokens)<pos+1 or len(tokens)>pos+2):
+                return "filename invalid"
+            stdout,stderr,success=run_cmd(tokens[:pos])
+            path=Path(tokens[pos+1])
+            if not path.is_file():
+                path.touch()
+            if(stdout):
+                with path.open('a') as f:
+                    f.write(stdout)
+            return stderr
 
 
     return None
