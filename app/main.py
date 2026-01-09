@@ -42,7 +42,7 @@ def search_exe_files(command):
 #2a     
 def type(command):
     command_type=cmd_type(command)
-    if command_type==None:
+    if command_type==False:
             return f"{command}: not found\n"
     elif command_type == "builtin":
         return f"{command} is a shell builtin\n"
