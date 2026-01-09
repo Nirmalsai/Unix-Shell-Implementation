@@ -160,7 +160,7 @@ def handle_special_line(tokens):
                 path.touch()
             if(stderr and stderr!=""):
                 if not stderr.endswith('\n') :
-                    stderr+='\n'
+                    stderr+='/n'
                 with path.open('a+') as f:
                     f.seek(0)
                     content=f.read()
