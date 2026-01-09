@@ -13,7 +13,7 @@ BUILTINS={"echo","type","exit","pwd","cd"}
 SPECIAL={'>','1>','>>'}
 def echo(tokens):
     if len(tokens) == 1:
-        return ""
+        return "arg underflow"
     return " ".join(tokens[1:])
 
 def curdir(tokens):
@@ -82,7 +82,7 @@ def exec_bulitin(tokens):
         case "cd":
             stdout=curdir(tokens)
     
-    return stdout
+    return stdout+"\n"
 
 
 
@@ -152,12 +152,14 @@ def main():
             continue
         else:
             stdout=run_cmd(tokens)
+            if(not stdout.endswith('\n')):
+                stdout+="\n"
         if stdout==False:
             sys.stdout.write(f"{line}: command not found\n")
         elif stdout==None:
             continue
         else:
-            sys.stdout.write(stdout+"\n")
+            sys.stdout.write(stdout)
             
     pass
 
