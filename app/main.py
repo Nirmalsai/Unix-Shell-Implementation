@@ -72,17 +72,21 @@ def exec_bulitin(tokens):
     match cmd:
         case "echo":
             stdout=echo(tokens)
+            success=True
         case "type":
             if len(tokens)!=2:
                 stdout="number of args not matched\n"
+                success=False
             else:
                 stdout=type(tokens[1])
+                success=True
         case "pwd": 
             stdout=os.getcwd()
+            success=True
         case "cd":
             stdout=curdir(tokens)
-    
-    return stdout+"\n"
+            success=True    
+    return stdout+"\n",success
 
 
 
@@ -94,9 +98,9 @@ def run_exec(tokens):
             text=True,
             check=True
         )
-        return result.stdout 
+        return result.stdout,True
     except subprocess.CalledProcessError as exe:
-        return exe.stderr
+        return exe.stderr,False
 
  
 def handle_special_line(tokens):
@@ -107,10 +111,11 @@ def handle_special_line(tokens):
     match SpChar:
         case ">"|"1>":
 
-            output=run_cmd(tokens[:pos])
-
+            output,success=run_cmd(tokens[:pos])
+            if(success==False):
+                return output
             if(len(tokens)<pos+1 or len(tokens)>pos+2):
-                return False
+                return "filename invalid"
             path=Path(tokens[pos+1])
 
             if not path.is_file():
@@ -131,12 +136,12 @@ def run_cmd(tokens):
     #identify the type of cmd and run the cmd if found or else return None
     command_type=cmd_type(tokens[0])
     if command_type==None:
-        return None
+        return None,False
     elif command_type == "builtin":
-        stdout=exec_bulitin(tokens)
+        stdout,success=exec_bulitin(tokens)
     else:
-        stdout=run_exec(tokens)
-    return stdout
+        stdout,success=run_exec(tokens)
+    return stdout,success
 
 
             
@@ -154,9 +159,10 @@ def main():
             break
         elif(scan_special_symbols(tokens)):
             stdout=handle_special_line(tokens)
+            sys.stdout.write(stdout)
             continue
         else:
-            stdout=run_cmd(tokens)
+            stdout,success=run_cmd(tokens)
             if(stdout!="" and not stdout.endswith('\n')):
                 stdout+="\n"
         if stdout==False:
