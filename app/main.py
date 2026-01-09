@@ -159,7 +159,8 @@ def main():
             break
         elif(scan_special_symbols(tokens)):
             stdout=handle_special_line(tokens)
-            sys.stdout.write(stdout)
+            if(stdout!=None):
+                sys.stdout.write(stdout)
             continue
         else:
             stdout,success=run_cmd(tokens)
