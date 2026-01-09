@@ -87,12 +87,17 @@ def exec_bulitin(tokens):
 
 
 def run_exec(tokens):
-    result = subprocess.run(
-        tokens,
-        capture_output=True,
-        text=True
-    )
-    return result.stdout 
+    try:
+        result = subprocess.run(
+            tokens,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        return result.stdout 
+    except subprocess.CalledProcessError as exe:
+        return exe.stderr
+
  
 def handle_special_line(tokens):
     for i,ele in enumerate(tokens):
@@ -152,7 +157,7 @@ def main():
             continue
         else:
             stdout=run_cmd(tokens)
-            if(not stdout.endswith('\n')):
+            if(stdout!="" and not stdout.endswith('\n')):
                 stdout+="\n"
         if stdout==False:
             sys.stdout.write(f"{line}: command not found\n")
