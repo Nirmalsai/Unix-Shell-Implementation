@@ -139,7 +139,7 @@ def scan_special_symbols(tokens):
 def run_cmd(tokens):
     #identify the type of cmd and run the cmd if found or else return None
     command_type=cmd_type(tokens[0])
-    if command_type==None:
+    if command_type==False:
         return None,None,None
     elif command_type == "builtin":
         stdout,stderr,success=exec_bulitin(tokens)
@@ -155,6 +155,7 @@ def main():
         sys.stdout.write("$ ")
         sys.stdout.flush()
         line=sys.stdin.readline().strip()
+        
         tokens=shlex.split(line)
         if(len(tokens)==0):
             continue
