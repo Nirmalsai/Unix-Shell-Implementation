@@ -159,9 +159,9 @@ def main():
         tokens=shlex.split(line)
         if(len(tokens)==0):
             continue
-        if(tokens[0]==exit):
+        if(tokens[0]=="exit"):
             running=False
-            break
+            continue
         elif(scan_special_symbols(tokens)):
             stdout=handle_special_line(tokens)
             if(stdout!=None):
@@ -181,8 +181,7 @@ def main():
                 sys.stdout.write(stdout)
             if stderr:
                 sys.stdout.write(stderr)
-            
-    pass
+
 
 
 if __name__ == "__main__":
