@@ -1,1 +1,1 @@
-hello
+cat: nonex: No such file or directory

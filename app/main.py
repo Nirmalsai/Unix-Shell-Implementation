@@ -5,29 +5,30 @@ import shlex
 from pathlib import Path
 
 """todo later
-    * there might be stdout even when success=False, fix handle_special
+    * change the output format to stdout,stderr,success for builtins implement it properly
     * 
 
 """
 BUILTINS={"echo","type","exit","pwd","cd"}
-SPECIAL={'>','1>','>>'}
+SPECIAL={'>','1>','>>','2>'}
 def echo(tokens):
     if len(tokens) == 1:
-        return "arg underflow"
-    return " ".join(tokens[1:])
+        return None, "arg underflow" ,False
+    return " ".join(tokens[1:]),None,True
 
 def curdir(tokens):
     if(len(tokens)<2):
-        return "enter valid path\n"
+        return None,"invalid path\n",False
     elif(len(tokens)>2):
-        return "arguments overflow\n"
+        return None,"arguments overflow\n",False
     path=tokens[1]
     if(tokens[1]=="~"):
         path=os.path.expanduser("~")
     try:
         os.chdir(path)
+        return None,None,True
     except FileNotFoundError:
-        return f"cd: {path}: No such file or directory\n"
+        return None,f"cd: {path}: No such file or directory\n",False
     
 
 #1a
@@ -71,12 +72,10 @@ def exec_bulitin(tokens):
     cmd=tokens[0]
     match cmd:
         case "echo":
-            stdout=echo(tokens)
-            stderr=""
-            success=True
+            stdout,stderr,success=echo(tokens)
         case "type":
             if len(tokens)!=2:
-                stdout=""
+                stdout=None
                 stderr="number of args not matched\n"
                 success=False
             else:
@@ -89,9 +88,8 @@ def exec_bulitin(tokens):
             success=True
             stderr=""
         case "cd":
-            stdout=curdir(tokens)
-            success=True  
-            stderr=""  
+            stdout,stderr,success=curdir(tokens)
+ 
     return stdout,stderr,success
 
 
@@ -104,6 +102,7 @@ def run_exec(tokens):
             text=True,
             check=True
         )
+
         return result.stdout,result.stderr,True
     except subprocess.CalledProcessError as exe:
         return exe.stdout,exe.stderr,False
@@ -125,6 +124,18 @@ def handle_special_line(tokens):
                     path.touch()
                 path.write_text(stdout)
             return stderr
+        case "2>":
+            if(len(tokens)<pos+1 or len(tokens)>pos+2):
+                return "filename invalid"
+            stdout,stderr,success=run_cmd(tokens[:pos])
+            if(stderr!=None or stderr!=""):
+                path=Path(tokens[pos+1])
+                if not path.is_file():
+                    path.touch()
+                path.write_text(stderr)
+
+            return stdout
+
 
     return None
 
@@ -173,7 +184,7 @@ def main():
             sys.stdout.write(f"{line}: command not found\n")
         elif success==True:
             if(stdout):
-                if(not stdout.endswith('\n')):
+                if(not stdout.endswith('\n') and stdout != ""):
                     stdout+='\n'
                 sys.stdout.write(stdout)
         else:
