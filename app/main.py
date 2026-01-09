@@ -5,7 +5,7 @@ import shlex
 from pathlib import Path
 
 """todo later
-    * add feature to let split func split anything inside " " as one token
+    * there might be stdout even when success=False, fix handle_special
     * 
 
 """
@@ -72,21 +72,27 @@ def exec_bulitin(tokens):
     match cmd:
         case "echo":
             stdout=echo(tokens)
+            stderr=""
             success=True
         case "type":
             if len(tokens)!=2:
-                stdout="number of args not matched\n"
+                stdout=""
+                stderr="number of args not matched\n"
                 success=False
             else:
                 stdout=type(tokens[1])
                 success=True
+                stderr=""
+
         case "pwd": 
             stdout=os.getcwd()
             success=True
+            stderr=""
         case "cd":
             stdout=curdir(tokens)
-            success=True    
-    return stdout+"\n",success
+            success=True  
+            stderr=""  
+    return stdout+"\n",stderr,success
 
 
 
@@ -98,9 +104,9 @@ def run_exec(tokens):
             text=True,
             check=True
         )
-        return result.stdout,True
+        return result.stdout,result.stderr,True
     except subprocess.CalledProcessError as exe:
-        return exe.stderr,False
+        return exe.stdout,exe.stderr,False
 
  
 def handle_special_line(tokens):
@@ -110,18 +116,16 @@ def handle_special_line(tokens):
             pos=i
     match SpChar:
         case ">"|"1>":
-
-            output,success=run_cmd(tokens[:pos])
-            if(success==False):
-                return output
             if(len(tokens)<pos+1 or len(tokens)>pos+2):
-                return "filename invalid"
-            path=Path(tokens[pos+1])
+                            return "filename invalid"
+            stdout,stderr,success=run_cmd(tokens[:pos])
+            if(stdout!=None or stdout!=""):
+                path=Path(tokens[pos+1])
+                if not path.is_file():
+                    path.touch()
+                path.write_text(stdout)
+            return stderr
 
-            if not path.is_file():
-                path.touch()
-
-            path.write_text(output)
     return None
 
 
@@ -136,12 +140,16 @@ def run_cmd(tokens):
     #identify the type of cmd and run the cmd if found or else return None
     command_type=cmd_type(tokens[0])
     if command_type==None:
-        return None,False
+        return None,None,None
     elif command_type == "builtin":
-        stdout,success=exec_bulitin(tokens)
+        stdout,stderr,success=exec_bulitin(tokens)
     else:
-        stdout,success=run_exec(tokens)
-    return stdout,success
+        stdout,stderr,success=run_exec(tokens)
+    if(not stdout.endswith('\n') and stdout!=""):
+        stdout+='\n'
+    if(not stderr.endswith('\n') and stderr!=""):
+        stderr+='\n'
+    return stdout,stderr,success
 
 
             
@@ -163,15 +171,14 @@ def main():
                 sys.stdout.write(stdout)
             continue
         else:
-            stdout,success=run_cmd(tokens)
-            if(stdout!="" and not stdout.endswith('\n')):
-                stdout+="\n"
-        if stdout==False:
+            stdout,stderr,success=run_cmd(tokens)
+        if success==None:
             sys.stdout.write(f"{line}: command not found\n")
-        elif stdout==None:
-            continue
+        elif success==True:
+            sys.stdout.write(stdout)
         else:
             sys.stdout.write(stdout)
+            sys.stdout.write(stderr)
             
     pass
 

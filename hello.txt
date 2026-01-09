@@ -1,8 +1,0 @@
-app
-codecrafters.yml
-hello.txt
-pyproject.toml
-README.md
-uv.lock
-ven
-your_program.sh
