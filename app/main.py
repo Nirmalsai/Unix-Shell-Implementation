@@ -145,6 +145,7 @@ def handle_special_line(tokens):
                 if(not stdout.endswith("\n")):
                     stdout+="\n"
                 with path.open('a+') as f:
+                    f.seek(0)
                     content=f.read()
                     if(not content.endswith("\n") and content!=""):
                         stdout="\n"+stdout
