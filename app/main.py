@@ -118,20 +118,20 @@ def handle_special_line(tokens):
             if(len(tokens)<pos+1 or len(tokens)>pos+2):
                             return "filename invalid"
             stdout,stderr,success=run_cmd(tokens[:pos])
+            path=Path(tokens[pos+1])
+            if not path.is_file():
+                path.touch()
             if(stdout):
-                path=Path(tokens[pos+1])
-                if not path.is_file():
-                    path.touch()
                 path.write_text(stdout)
             return stderr
         case "2>":
             if(len(tokens)<pos+1 or len(tokens)>pos+2):
                 return "filename invalid"
             stdout,stderr,success=run_cmd(tokens[:pos])
+            path=Path(tokens[pos+1])
+            if not path.is_file():
+                path.touch()
             if(stderr):
-                path=Path(tokens[pos+1])
-                if not path.is_file():
-                    path.touch()
                 path.write_text(stderr)
 
             return stdout
