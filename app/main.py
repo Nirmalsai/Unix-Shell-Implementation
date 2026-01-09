@@ -18,16 +18,16 @@ def echo(tokens):
 
 def curdir(tokens):
     if(len(tokens)<2):
-        return "enter valid path"
+        return "enter valid path\n"
     elif(len(tokens)>2):
-        return "arguments overflow"
+        return "arguments overflow\n"
     path=tokens[1]
     if(tokens[1]=="~"):
         path=os.path.expanduser("~")
     try:
         os.chdir(path)
     except FileNotFoundError:
-        return f"cd: {path}: No such file or directory"
+        return f"cd: {path}: No such file or directory\n"
     
 
 #1a
@@ -92,7 +92,7 @@ def exec_bulitin(tokens):
             stdout=curdir(tokens)
             success=True  
             stderr=""  
-    return stdout+"\n",stderr,success
+    return stdout,stderr,success
 
 
 
@@ -145,10 +145,6 @@ def run_cmd(tokens):
         stdout,stderr,success=exec_bulitin(tokens)
     else:
         stdout,stderr,success=run_exec(tokens)
-    if(not stdout.endswith('\n') and stdout!=""):
-        stdout+='\n'
-    if(not stderr.endswith('\n') and stderr!=""):
-        stderr+='\n'
     return stdout,stderr,success
 
 
@@ -175,10 +171,15 @@ def main():
         if success==None:
             sys.stdout.write(f"{line}: command not found\n")
         elif success==True:
-            sys.stdout.write(stdout)
+            if(stdout):
+                if(not stdout.endswith('\n')):
+                    stdout+='\n'
+                sys.stdout.write(stdout)
         else:
-            sys.stdout.write(stdout)
-            sys.stdout.write(stderr)
+            if stdout:
+                sys.stdout.write(stdout)
+            if stderr:
+                sys.stdout.write(stderr)
             
     pass
 
