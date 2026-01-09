@@ -118,7 +118,7 @@ def handle_special_line(tokens):
             if(len(tokens)<pos+1 or len(tokens)>pos+2):
                             return "filename invalid"
             stdout,stderr,success=run_cmd(tokens[:pos])
-            if(stdout!=None or stdout!=""):
+            if(stdout):
                 path=Path(tokens[pos+1])
                 if not path.is_file():
                     path.touch()
@@ -128,7 +128,7 @@ def handle_special_line(tokens):
             if(len(tokens)<pos+1 or len(tokens)>pos+2):
                 return "filename invalid"
             stdout,stderr,success=run_cmd(tokens[:pos])
-            if(stderr!=None or stderr!=""):
+            if(stderr):
                 path=Path(tokens[pos+1])
                 if not path.is_file():
                     path.touch()
@@ -175,7 +175,9 @@ def main():
             continue
         elif(scan_special_symbols(tokens)):
             stdout=handle_special_line(tokens)
-            if(stdout!=None):
+            if(stdout):
+                if(not stdout.endswith('\n') and stdout != ""):
+                    stdout+='\n'
                 sys.stdout.write(stdout)
             continue
         else:
