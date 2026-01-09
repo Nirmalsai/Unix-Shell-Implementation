@@ -143,7 +143,7 @@ def handle_special_line(tokens):
                 path.touch()
             if(stdout):
                 with path.open('a') as f:
-                    f.write(stdout)
+                    f.write(stdout+"\n")
             return stderr
 
 
