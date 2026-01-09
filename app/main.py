@@ -141,7 +141,7 @@ def handle_special_line(tokens):
             path=Path(tokens[pos+1])
             if not path.is_file():
                 path.touch()
-            if(stdout):
+            if(stdout and stdout!=""):
                 with path.open('a') as f:
                     f.write(stdout+"\n")
             return stderr
