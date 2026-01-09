@@ -9,7 +9,7 @@ from pathlib import Path
 
 """
 BUILTINS={"echo","type","exit","pwd","cd"}
-SPECIAL={'>','1>','>>','2>',"1>>"}
+SPECIAL={'>','1>','>>','2>',"1>>","2>>"}
 def echo(tokens):
     if len(tokens) == 1:
         return None, "arg underflow" ,False
