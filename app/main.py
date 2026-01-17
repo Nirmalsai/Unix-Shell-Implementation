@@ -11,7 +11,7 @@ SPECIAL={'>','1>','>>','2>',"1>>","2>>"}
 
 def completer(text,state):
     matches=[cmd for cmd in list(set(BUILTINS)) if cmd.startswith(text)]
-    return matches[state] if state<len(matches)else None
+    return matches[state]+' ' if state<len(matches)else None
 
 
 def echo(tokens):
