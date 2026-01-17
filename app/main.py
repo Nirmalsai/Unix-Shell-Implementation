@@ -3,16 +3,20 @@ import os
 import subprocess
 import shlex
 from pathlib import Path
+import readline
 
-"""todo 
-    >> same a > but it should append
 
-"""
 BUILTINS={"echo","type","exit","pwd","cd"}
 SPECIAL={'>','1>','>>','2>',"1>>","2>>"}
+
+def completer(text,state):
+    matches=[cmd for cmd in list(set(BUILTINS)) if cmd.startswith(text)]
+    return matches[state] if state<len(matches)else None
+
+
 def echo(tokens):
     if len(tokens) == 1:
-        return None, "arg underflow" ,False
+        return None, "arg underflow\n" ,False
     return " ".join(tokens[1:]),None,True
 
 def curdir(tokens):
@@ -193,13 +197,20 @@ def run_cmd(tokens):
     return stdout,stderr,success
 
 
+
             
 def main():
     running=True
+    readline.set_completer(completer)
+    readline.set_completer_delims("")
+    readline.parse_and_bind("tab: complete") 
+
     while running==True :
         sys.stdout.write("$ ")
         sys.stdout.flush()
-        line=sys.stdin.readline().strip()
+
+        line = input().strip()
+
         
         tokens=shlex.split(line)
         if(len(tokens)==0):
@@ -228,6 +239,7 @@ def main():
                 sys.stdout.write(stdout)
             if stderr:
                 sys.stdout.write(stderr)
+        sys.stdout.flush()
 
 
 
