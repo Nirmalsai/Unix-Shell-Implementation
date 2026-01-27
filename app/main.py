@@ -9,8 +9,24 @@ import readline
 BUILTINS={"echo","type","exit","pwd","cd"}
 SPECIAL={'>','1>','>>','2>',"1>>","2>>"}
 
+
+def build_path_cache():
+    executables =set()
+    path=os.environ["PATH"]
+    dirs=path.split(os.pathsep)
+    for dir in dirs:
+        if os.path.exists(dir):
+            dirpath=Path(dir)
+            for file in dirpath.iterdir():
+                if file.is_file():
+                    executables.add(file.name)
+    return executables
+EXES=build_path_cache()
+
 def completer(text,state):
     matches=[cmd for cmd in list(set(BUILTINS)) if cmd.startswith(text)]
+    exe_matches=[cmd for cmd in list(set(EXES)) if cmd.startswith(text)]
+    matches.extend(exe_matches)
     return matches[state]+' ' if state<len(matches)else None
 
 
