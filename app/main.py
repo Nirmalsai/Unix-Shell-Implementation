@@ -8,6 +8,8 @@ import readline
 
 BUILTINS={"echo","type","exit","pwd","cd"}
 SPECIAL={'>','1>','>>','2>',"1>>","2>>"}
+TAB_COUNT = 0
+LAST_TEXT = ""
 
 
 def build_path_cache():
@@ -24,10 +26,30 @@ def build_path_cache():
 EXES=build_path_cache()
 
 def completer(text,state):
-    matches=[cmd for cmd in list(set(BUILTINS)) if cmd.startswith(text)]
-    exe_matches=[cmd for cmd in list(set(EXES)) if cmd.startswith(text)]
-    matches.extend(exe_matches)
-    return matches[state]+' ' if state<len(matches)else None
+    global TAB_COUNT, LAST_TEXT
+    if(state==0):
+        TAB_COUNT += 1
+        LAST_TEXT = text
+        matches = sorted({
+            cmd for cmd in BUILTINS if cmd.startswith(text)
+        }.union({
+            cmd for cmd in EXES if cmd.startswith(text)
+        }))
+        if len(matches)==0:
+            return None
+        if TAB_COUNT == 1:
+            sys.stdout.write("\x07")
+            sys.stdout.flush()
+            return None
+        if TAB_COUNT == 2:
+            sys.stdout.write("\n")
+            sys.stdout.write("  ".join(matches))
+            sys.stdout.write(f"\n$ {text}")
+            sys.stdout.flush()
+            TAB_COUNT = 0
+            return None
+        return None
+
 
 
 def echo(tokens):
@@ -225,7 +247,9 @@ def main():
         sys.stdout.write("$ ")
         sys.stdout.flush()
 
-        line = input().strip()
+        line = input()
+        TAB_COUNT = 0
+        line=line.strip()
 
         
         tokens=shlex.split(line)
