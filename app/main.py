@@ -7,7 +7,7 @@ import readline
 
 
 BUILTINS={"echo","type","exit","pwd","cd"}
-SPECIAL={'>','1>','>>','2>',"1>>","2>>"}
+SPECIAL={'>','1>','>>','2>',"1>>","2>>","|"}
 TAB_COUNT = 0
 LAST_TEXT = ""
 
@@ -169,6 +169,52 @@ def run_exec(tokens):
         return exe.stdout,exe.stderr,False
 
  
+# def run_cmd_pipe(cmd1_tokens,cmd2_tokens):
+#     r,w=os.pipe()
+#     pid1=os.fork()
+#     if(pid1==0):
+#         os.dup2(w,1)
+#         os.close(r)
+#         os.close(w)
+#         path = search_exe_files(cmd1_tokens[0])
+#         os.execv(os.path.join(path, cmd1_tokens[0]), cmd1_tokens)
+#     pid2=os.fork()
+#     if(pid2==0):
+#         os.dup2(r,0)
+#         os.close(w)
+#         os.close(r)
+#         path = search_exe_files(cmd2_tokens[0])
+#         os.execv(os.path.join(path, cmd2_tokens[0]), cmd2_tokens)
+#     os.close(r)
+#     os.close(w)
+#     os.waitpid(pid1,0)
+#     os.waitpid(pid2,0)
+    
+def run_cmd_pipe(cmd1_tokens, cmd2_tokens):
+    p1 = subprocess.Popen(
+        cmd1_tokens,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True
+    )
+
+    p2 = subprocess.Popen(
+        cmd2_tokens,
+        stdin=p1.stdout,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True
+    )
+
+    # Important: allow p1 to receive SIGPIPE if p2 exits
+    p1.stdout.close()
+
+    stdout, stderr = p2.communicate()
+    p1.wait()
+
+    return stdout,stderr
+
+
 def handle_special_line(tokens):
     for i,ele in enumerate(tokens):
         if ele in SPECIAL:
@@ -231,7 +277,13 @@ def handle_special_line(tokens):
                     f.write(stderr)
 
             return stdout
-
+        case "|":
+            index=tokens.index("|")
+            stdout,stderr=run_cmd_pipe(tokens[:index],tokens[index+1:])
+            if stdout:
+                return stdout
+            if stderr:
+                return stderr
 
     return None
 
@@ -268,7 +320,8 @@ def main():
         sys.stdout.flush()
 
         line = input()
-        TAB_COUNT = 0
+        global TAB_COUNT 
+        TAB_COUNT= 0
         line=line.strip()
 
         
