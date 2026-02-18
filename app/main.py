@@ -30,8 +30,8 @@ def longest_common_prefix(matches):
     if not matches:
         return ""
     prefix=matches[0]
-    for m in matches:
-        while prefix is not m.startswith(prefix):
+    for m in matches[1:]:
+        while not m.startswith(prefix):
             prefix=prefix[:-1]
             if not prefix:
                 return ""
