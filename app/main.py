@@ -25,6 +25,19 @@ def build_path_cache():
     return executables
 EXES=build_path_cache()
 
+
+def longest_common_prefix(matches):
+    if not matches:
+        return ""
+    prefix=matches[0]
+    for m in matches:
+        while prefix is not m.startswith(prefix):
+            prefix=prefix[:-1]
+            if not prefix:
+                return ""
+    return prefix
+
+
 def completer(text,state):
     global TAB_COUNT, LAST_TEXT
     if(state!=0):
@@ -40,7 +53,10 @@ def completer(text,state):
         return None
     if len(matches)==1:
         return matches[0]+" "
-        
+    lcp=longest_common_prefix(matches)
+    if len(lcp)>len(LAST_TEXT):
+        TAB_COUNT=0
+        return lcp
     if TAB_COUNT == 1:
         sys.stdout.write("\x07")
         sys.stdout.flush()
