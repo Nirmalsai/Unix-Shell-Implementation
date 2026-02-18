@@ -27,28 +27,32 @@ EXES=build_path_cache()
 
 def completer(text,state):
     global TAB_COUNT, LAST_TEXT
-    if(state==0):
-        TAB_COUNT += 1
-        LAST_TEXT = text
-        matches = sorted({
-            cmd for cmd in BUILTINS if cmd.startswith(text)
-        }.union({
-            cmd for cmd in EXES if cmd.startswith(text)
-        }))
-        if len(matches)==0:
-            return None
-        if TAB_COUNT == 1:
-            sys.stdout.write("\x07")
-            sys.stdout.flush()
-            return None
-        if TAB_COUNT == 2:
-            sys.stdout.write("\n")
-            sys.stdout.write("  ".join(matches))
-            sys.stdout.write(f"\n$ {text}")
-            sys.stdout.flush()
-            TAB_COUNT = 0
-            return None
+    if(state!=0):
         return None
+    TAB_COUNT += 1
+    LAST_TEXT = text
+    matches = sorted({
+        cmd for cmd in BUILTINS if cmd.startswith(text)
+    }.union({
+        cmd for cmd in EXES if cmd.startswith(text)
+    }))
+    if len(matches)==0:
+        return None
+    if len(matches==1):
+        return matches[0]+" "
+        
+    if TAB_COUNT == 1:
+        sys.stdout.write("\x07")
+        sys.stdout.flush()
+        return None
+    if TAB_COUNT == 2:
+        sys.stdout.write("\n")
+        sys.stdout.write("  ".join(matches))
+        sys.stdout.write(f"\n$ {text}")
+        sys.stdout.flush()
+        TAB_COUNT = 0
+        return None
+    return None
 
 
 
