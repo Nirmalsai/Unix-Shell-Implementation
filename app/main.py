@@ -38,7 +38,7 @@ def completer(text,state):
     }))
     if len(matches)==0:
         return None
-    if len(matches==1):
+    if len(matches)==1:
         return matches[0]+" "
         
     if TAB_COUNT == 1:
